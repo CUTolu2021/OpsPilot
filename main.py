@@ -1,0 +1,5 @@
+print("================================")
+print("       OPSPILOT SYSTEM       ")
+print("================================")
+print("OpsPilot started successfully!")
+print("System status: READY")
