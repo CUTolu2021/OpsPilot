@@ -70,18 +70,48 @@ incidents.append(
 # print(incidents[1])
 
 
-unresolved_count = 0
-critical_count = 0
-for incident in incidents:
-    if not incident["resolved"]:
-        unresolved_count = unresolved_count + 1
+daily_incidents = [
+    {
+        "id": 401,
+        "service": "Airtable",
+        "message": "Rate limit exceeded",
+        "severity": "High",
+        "resolved": False,
+    },
+    {
+        "id": 402,
+        "service": "Slack",
+        "message": "API timeout",
+        "severity": "Medium",
+        "resolved": True,
+    },
+]
 
-    if incident["severity"] == "High":
+
+def show_report_header(title):
+    print("=====", title, "=====")
+
+
+def count_incident_statuses(incident_list):
+    critical_count = 0
+    count = 0
+    for incident in incident_list:
         if not incident["resolved"]:
-            critical_count = critical_count + 1
+            count = count + 1
 
-print("===== OPSPILOT INCIDENT REPORT =====")
-print("Total incidents:", len(incidents))
-print("Unresolved incidents:", unresolved_count)
-print("Critical unresolved incidents:", critical_count)
-print("====================================")
+            if incident["severity"] == "High":
+                critical_count = critical_count + 1
+    return count, critical_count
+
+
+def generate_report(incident_list, title):
+    show_report_header(title)
+    unresolved_count, critical_count = count_incident_statuses(incident_list)
+    print("Total incidents:", len(incident_list))
+    print("Unresolved incidents:", unresolved_count)
+    print("Critical unresolved incidents:", critical_count)
+    print("====================================")
+
+
+generate_report(incidents, "OPSPILOT INCIDENT REPORT")
+generate_report(daily_incidents, "DAILY ERROR SUMMARY")
