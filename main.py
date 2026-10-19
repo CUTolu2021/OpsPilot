@@ -1,3 +1,4 @@
+import json
 # print("================================")
 # print("       OPSPILOT SYSTEM       ")
 # print("================================")
@@ -36,39 +37,6 @@
 # print(incident)
 
 
-incidents = [
-    {
-        "id": 301,
-        "service": "Teamwork",
-        "message": "API timeout",
-        "severity": "High",
-        "resolved": False,
-    },
-    {
-        "id": 302,
-        "service": "Make.com",
-        "message": "Rate limit exceeded",
-        "severity": "Medium",
-        "resolved": False,
-    },
-]
-
-# print("Total incidents:", len(incidents))
-# print("Second incident service:", incidents[1]["service"])
-# print("First incident message:", incidents[0]["message"])
-incidents[1]["resolved"] = True
-incidents.append(
-    {
-        "id": 303,
-        "service": "Slack",
-        "message": "Invalid API token",
-        "severity": "High",
-        "resolved": False,
-    }
-)
-# print("Updated total incidents:", len(incidents))
-# print(incidents[1])
-
 
 daily_incidents = [
     {
@@ -86,11 +54,12 @@ daily_incidents = [
         "resolved": True,
     },
 ]
+with open("incidents.json","r",encoding="utf-8") as file:
+    loaded_incidents = json.load(file)
 
 
 def show_report_header(title):
     print("=====", title, "=====")
-
 
 def count_incident_statuses(incident_list):
     critical_count = 0
@@ -103,7 +72,6 @@ def count_incident_statuses(incident_list):
                 critical_count = critical_count + 1
     return count, critical_count
 
-
 def generate_report(incident_list, title):
     show_report_header(title)
     unresolved_count, critical_count = count_incident_statuses(incident_list)
@@ -113,5 +81,4 @@ def generate_report(incident_list, title):
     print("====================================")
 
 
-generate_report(incidents, "OPSPILOT INCIDENT REPORT")
-generate_report(daily_incidents, "DAILY ERROR SUMMARY")
+generate_report(loaded_incidents, "OPSPILOT INCIDENT REPORT")

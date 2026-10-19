@@ -1,0 +1,30 @@
+[
+  {
+    "id": 301,
+    "service": "Teamwork",
+    "severity": "High",
+    "message": "API timeout",
+    "resolved": false
+  },
+  {
+    "id": 302,
+    "service": "Make.com",
+    "severity": "Medium",
+    "resolved": true,
+    "message": "Rate limit exceeded"
+  },
+  {
+    "id": 303,
+    "service": "Slack",
+    "severity": "High",
+    "resolved": false,
+    "message": "Invalid API token"
+  },
+  {
+    "id": 304,
+    "service": "Airtable",
+    "severity": "Medium",
+    "resolved": false,
+    "message": "Connection refused"
+  }
+]
