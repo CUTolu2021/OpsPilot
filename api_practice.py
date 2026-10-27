@@ -1,7 +1,7 @@
 import requests
 from api_client import fetch_json
 
-urls = ["https://api.github.com/repos/python/cpython/ppp","https://api.github.com/users/python"]
+urls = ["https://api.github.com/repos/python/cpython","https://api.github.com/users/python"]
 
 for url in urls:
     try:
