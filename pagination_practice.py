@@ -1,34 +1,8 @@
 from api_client import fetch_json
 from validation import validate_repository_page
+from pagination_worker import fetch_repository_pages
 
-all_repositories = []
-pagination_failed = False
-
-for page in range(1, 3):
-    query_params = {
-        "per_page": 2,
-        "page": page,
-        "sort": "full_name",
-        "direction": "asc"
-    }
-
-    print(f"Fetching page {page}...")
-
-    response = fetch_json(
-        "https://api.github.com/users/python/repos",
-        params=query_params
-    )
-
-    try:
-        validate_repository_page(response)
-
-    except ValueError as error:
-        pagination_failed = True
-        print("Validation failed:", error)
-        break
-
-    all_repositories.extend(response)
-
+all_repositories, pagination_failed = fetch_repository_pages(total_pages=2, per_page=2)
 
 if pagination_failed:
     print()

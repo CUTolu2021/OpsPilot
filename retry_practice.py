@@ -1,5 +1,5 @@
 import requests
-import time
+from retry_worker import run_with_retries
 import logging
 
 handlers = [
@@ -13,9 +13,7 @@ logging.basicConfig(
     handlers=handlers
 )
 
-logger = logging.getLogger("opspilot.retry")
-
-def simulate_request(attempt, fail_until=99):
+def simulate_request(attempt, fail_until=0):
     if attempt <= fail_until:
         response = requests.Response()
         response.status_code = 429
@@ -24,28 +22,5 @@ def simulate_request(attempt, fail_until=99):
         raise requests.exceptions.HTTPError("Simulated rate limit", response=response)
 
     return {"status": "success", "message": "Data retrieved"}
-
-max_attempts = 3
-for i in range(1, max_attempts + 1):
-    try:
-        logger.info(f"Attempt {i} of {max_attempts}")
-        res = simulate_request(i)
-        if res["status"] == "success":
-            logger.info("Request successful!")
-        break
-
-    except requests.exceptions.HTTPError as error:
-        if (error.response.status_code == 429) and i < max_attempts:
-            logger.warning(
-                f"Rate limited. Retrying after {error.response.headers["Retry-After"]} second..."
-            )
-            time.sleep(int(error.response.headers["Retry-After"]))
-        elif (error.response.status_code == 429) and i <= max_attempts:
-            logger.warning("Rate limit encountered.")
-            logger.error("Maximum attempts reached.")
-
-        else:
-            logger.error(
-                f"Non 429 error occured with status code: {error.response.status_code}"
-            )
-            break
+result = run_with_retries(simulate_request)
+print(result)
