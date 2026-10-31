@@ -20,11 +20,7 @@ def run_with_retries(request_func, max_attempts=3):
             return None
 
         except requests.exceptions.HTTPError as error:
-            status = (
-                error.response.status_code
-                if error.response is not None
-                else None
-            )
+            status = error.response.status_code if error.response is not None else None
 
             if status != 429:
                 logger.error(f"Non-retryable HTTP error: {status}")
