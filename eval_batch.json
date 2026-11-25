@@ -1,0 +1,42 @@
+{
+  "summary": {
+    "total_cases": 3,
+    "completed": 2,
+    "failed": 1,
+    "pending_review": 2,
+    "completion_rate": 66.67
+  },
+  "results": [
+    {
+      "case_id": "rate_limit_001",
+      "expected_issue": "Rate limiting",
+      "analysis": {
+        "possible_cause": "Simulated possible cause",
+        "recommended_action": "Simulated troubleshooting step",
+        "evidence_needed": [
+          "Simulated evidence"
+        ]
+      },
+      "review_status": "pending_review"
+    },
+    {
+      "case_id": "auth_error_002",
+      "expected_issue": "Authentication failure or invalid credentials",
+      "analysis": null,
+      "review_status": "analysis_failed",
+      "error": "TimeoutError"
+    },
+    {
+      "case_id": "service_unavailable_003",
+      "expected_issue": "Temporary service unavailability or upstream server issue",
+      "analysis": {
+        "possible_cause": "Simulated possible cause",
+        "recommended_action": "Simulated troubleshooting step",
+        "evidence_needed": [
+          "Simulated evidence"
+        ]
+      },
+      "review_status": "pending_review"
+    }
+  ]
+}

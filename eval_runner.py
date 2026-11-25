@@ -32,3 +32,59 @@ def save_eval_result(result, filepath):
 
     with open(filepath, "w", encoding="utf-8") as file:
         json.dump(data, file, indent=2)
+
+
+def collect_eval_runs(cases, analyzer):
+    results = []
+
+    for case in cases:
+        try:
+            analysis = analyzer(case["incident"])
+
+            result = {
+                "case_id": case["id"],
+                "expected_issue": case["expectations"]["likely_issue"],
+                "analysis": analysis,
+                "review_status": "pending_review"
+            }
+
+        except Exception as error:
+            result = {
+                "case_id": case["id"],
+                "expected_issue": case["expectations"]["likely_issue"],
+                "analysis": None,
+                "review_status": "analysis_failed",
+                "error": type(error).__name__
+            }
+
+        results.append(result)
+
+    return results
+
+def summarize_eval_runs(results):
+    total_cases = len(results)
+    completed = 0
+    failed = 0
+    pending_review = 0
+
+    for result in results:
+        if result["review_status"] == "pending_review":
+            completed += 1
+            pending_review += 1
+        elif result["review_status"] == "analysis_failed":
+            failed += 1
+
+    completion_rate = 0.0
+
+    if total_cases > 0:
+        completion_rate = round(
+            (completed / total_cases) * 100, 2
+        )
+
+    return {
+        "total_cases": total_cases,
+        "completed": completed,
+        "failed": failed,
+        "pending_review": pending_review,
+        "completion_rate": completion_rate
+    }

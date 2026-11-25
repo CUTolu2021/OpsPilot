@@ -1,5 +1,5 @@
 from eval_cases import EVAL_CASES
-from eval_runner import evaluate_case,save_eval_result
+from eval_runner import evaluate_case,save_eval_result,collect_eval_runs
 import json
 
 def test_evaluate_case():
