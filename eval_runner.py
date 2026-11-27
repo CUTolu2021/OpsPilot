@@ -1,5 +1,6 @@
 from eval_cases import EVAL_CASES
 from eval_scoring import calculate_eval_score, passes_evaluation
+from copy import deepcopy
 import json
 
 def evaluate_case(case, analysis, scores):
@@ -45,7 +46,11 @@ def collect_eval_runs(cases, analyzer):
                 "case_id": case["id"],
                 "expected_issue": case["expectations"]["likely_issue"],
                 "analysis": analysis,
-                "review_status": "pending_review"
+                "review_status": "pending_review",
+                "incident": case["incident"],
+                "attempt_history": [
+                    {"attempt": 1, "outcome": "completed"}
+                ]
             }
 
         except Exception as error:
@@ -54,7 +59,15 @@ def collect_eval_runs(cases, analyzer):
                 "expected_issue": case["expectations"]["likely_issue"],
                 "analysis": None,
                 "review_status": "analysis_failed",
-                "error": type(error).__name__
+                "error": type(error).__name__,
+                "incident": case["incident"],
+                "attempt_history": [
+                    {
+                        "attempt": 1,
+                        "outcome": "failed",
+                        "error": type(error).__name__
+                    }
+                ]
             }
 
         results.append(result)
@@ -88,3 +101,41 @@ def summarize_eval_runs(results):
         "pending_review": pending_review,
         "completion_rate": completion_rate
     }
+
+def retry_failed_cases(batch, analyzer):
+    updated_batch = deepcopy(batch)
+
+    for result in updated_batch["results"]:
+        if result["review_status"] != "analysis_failed":
+            continue
+
+        next_attempt = len(result["attempt_history"]) + 1
+
+        try:
+            analysis = analyzer(result["incident"])
+
+            result["analysis"] = analysis
+            result["review_status"] = "pending_review"
+            result.pop("error", None)
+
+            result["attempt_history"].append({
+                "attempt": next_attempt,
+                "outcome": "completed"
+            })
+
+        except Exception as error:
+            result["analysis"] = None
+            result["review_status"] = "analysis_failed"
+            result["error"] = type(error).__name__
+
+            result["attempt_history"].append({
+                "attempt": next_attempt,
+                "outcome": "failed",
+                "error": type(error).__name__
+            })
+
+    updated_batch["summary"] = summarize_eval_runs(
+        updated_batch["results"]
+    )
+
+    return updated_batch
